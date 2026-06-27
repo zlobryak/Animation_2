@@ -5,6 +5,7 @@ import android.animation.PropertyValuesHolder
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.BounceInterpolator
 import android.widget.PopupMenu
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -12,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ru.netology.nmedia.R
 import ru.netology.nmedia.databinding.CardPostBinding
 import ru.netology.nmedia.dto.Post
+
 
 interface OnInteractionListener {
     fun onLike(post: Post) {}
@@ -34,7 +36,8 @@ class PostsAdapter(
     ) {
         if (payloads.isEmpty()) {
             onBindViewHolder(holder, position)
-        } else {
+        }
+        else {
             payloads.forEach {
                 if (it is Payload) {
                     holder.bind(it)
@@ -59,19 +62,20 @@ class PostViewHolder(
             binding.like.setImageResource(
                 if (liked) R.drawable.ic_liked_24 else R.drawable.ic_like_24
             )
-            if (liked) {
-                ObjectAnimator.ofPropertyValuesHolder(
-                    binding.like,
-                    PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0F, 1.2F, 1.0F, 1.2F),
-                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0F, 1.2F, 1.0F, 1.2F)
-                ).start()
-            } else {
-                ObjectAnimator.ofFloat(
-                    binding.like,
-                    View.ROTATION,
-                    0F, 360F
-                ).start()
-            }
+            /** Уберем анимацию из лекции, но реализуем ниже другую по заданию в [ru.netology.nmedia.adapter.PostViewHolder.bind] */
+//            if (liked) {
+//                ObjectAnimator.ofPropertyValuesHolder(
+//                    binding.like,
+//                    PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0F, 1.2F, 1.0F, 1.2F),
+//                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0F, 1.2F, 1.0F, 1.2F)
+//                ).start()
+//            } else {
+//                ObjectAnimator.ofFloat(
+//                    binding.like,
+//                    View.ROTATION,
+//                    0F, 360F
+//                ).start()
+//            }
         }
 
         payload.content?.let(binding.content::setText)
@@ -106,10 +110,23 @@ class PostViewHolder(
                 }.show()
             }
 
+            //Было в лекции
+//            like.setOnClickListener {
+//                onInteractionListener.onLike(post)
+//            }
+
+
+            //Реализовано по заданию:
             like.setOnClickListener {
+                val scaleX = PropertyValuesHolder.ofFloat(View.SCALE_X, 1F, 1.25F, 1F)
+                val scaleY = PropertyValuesHolder.ofFloat(View.SCALE_Y, 1F, 1.25F, 1F)
+                ObjectAnimator.ofPropertyValuesHolder(it, scaleX, scaleY).apply {
+                    duration = 500
+                    repeatCount = 500
+                    interpolator = BounceInterpolator()
+                }.start()
                 onInteractionListener.onLike(post)
             }
-
 
         }
     }
